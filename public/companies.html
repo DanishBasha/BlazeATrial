@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Companies</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 40px 20px;
+            background-color: var(--bg);
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        /* Header Section */
+        .header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+
+        /* Search Bar Styling */
+        #companySearch {
+            width: 100%;
+            padding: 12px 16px;
+            margin-bottom: 24px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.2s;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        #companySearch:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        /* Button Styling */
+        button {
+            padding: 10px 18px;
+            cursor: pointer;
+            border: none;
+            background: var(--primary);
+            color: white;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 14px;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        button:hover {
+            background: var(--primary-hover);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: #f1f5f9;
+            color: var(--text-main);
+        }
+
+        /* Company Card Styling */
+        .companyCard {
+            border: 1px solid var(--border);
+            padding: 20px;
+            margin-top: 12px;
+            cursor: pointer;
+            border-radius: 12px;
+            background: white;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .companyCard:hover {
+            border-color: var(--primary);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .companyCard h3 {
+            margin: 0 0 4px 0;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .companyCard p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        /* Pagination Styling */
+        #pagination {
+            margin-top: 32px;
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        #pagination button {
+            background: white;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            min-width: 40px;
+        }
+
+        #pagination button.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        #pagination button:hover:not(.active) {
+            background: #f1f5f9;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-flex">
+        <h1 id="companyTitle">Companies</h1>
+        <button class="btn-secondary" onclick="window.location.href='admin.html'">
+            Dashboard
+        </button>
+    </div>
+
+    <input 
+        type="text" 
+        id="companySearch" 
+        placeholder="Search for a company..."
+        onkeyup="searchCompanies()"
+    >
+
+    <div id="companyList"></div>
+    <div id="pagination"></div>
+</div>
+
+<script>
+    // YOUR ORIGINAL LOGIC - KEPT EXACTLY THE SAME
+    const API_BASE = "http://localhost:5000";
+
+    async function loadCompanies(page=1){
+        const res = await fetch(`${API_BASE}/api/admin/companies?page=${page}`);
+        const data = await res.json();
+        const container = document.getElementById("companyList");
+        container.innerHTML="";
+        document.getElementById("pagination").innerHTML="";
+
+        data.companies.forEach(company=>{
+            const div=document.createElement("div");
+            div.className="companyCard";
+            div.innerHTML=`
+                <div>
+                    <h3>${company.name}</h3>
+                    <p>Admins: ${company.admins || 0} &bull; Users: ${company.users || 0}</p>
+                </div>
+                <span style="color:#cbd5e1">→</span>
+            `;
+            div.onclick=()=>{
+                window.location.href=`company.html?id=${company.id}`;
+            };
+            container.appendChild(div);
+        });
+        renderPagination(data.total, page);
+    }
+
+    loadCompanies();
+
+    function renderPagination(total, page){
+        const pages = Math.ceil(total / 10);
+        const container = document.getElementById("pagination");
+        for(let i = 1; i <= pages; i++){
+            const btn = document.createElement("button");
+            btn.innerText = i;
+            if(i === page) btn.className = "active";
+            btn.onclick = () => loadCompanies(i);
+            container.appendChild(btn);
+        }
+    }
+
+    function searchCompanies(){
+        const input = document.getElementById("companySearch").value.toLowerCase();
+        const companies = document.querySelectorAll(".companyCard");
+        companies.forEach(company => {
+            const name = company.innerText.toLowerCase();
+            company.style.display = name.includes(input) ? "flex" : "none";
+        });
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Recent Activity</title>
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #f8fafc;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 40px 20px;
+            background-color: var(--bg);
+            color: var(--text-main);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            font-weight: 700;
+            color: #0f172a;
+            border-left: 4px solid var(--primary);
+            padding-left: 15px;
+        }
+
+        #activityList {
+            position: relative;
+        }
+
+        /* The vertical line for the timeline */
+        #activityList::before {
+            content: '';
+            position: absolute;
+            left: 12px;
+            top: 5px;
+            bottom: 5px;
+            width: 2px;
+            /*background: var(--border);*/
+        }
+
+        .log {
+            position: relative;
+            margin-bottom: 20px;
+            padding: 15px 15px 15px 40px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .log:hover {
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
+            transform: translateX(4px);
+        }
+
+        /* The timeline dot */
+        .log::after {
+            content: '';
+            position: absolute;
+            left: 7px;
+            top: 22px;
+            width: 12px;
+            height: 12px;
+            background: var(--primary);
+            border: 3px solid white;
+            border-radius: 50%;
+            z-index: 1;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .action-text {
+            color: var(--text-main);
+            margin: 0 4px;
+        }
+
+        .doc-name {
+            font-weight: 600;
+            color: #334155;
+            background: #f1f5f9;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .timestamp {
+            display: block;
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Loading state */
+        .loading {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 20px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Recent Activity</h1>
+    <div id="activityList">
+        <div class="loading">Fetching latest logs...</div>
+    </div>
+</div>
+
+<script>
+    const API_BASE = "http://localhost:5000";
+
+    async function loadActivity() {
+        try {
+            const res = await fetch(`${API_BASE}/api/admin/activity`);
+            const data = await res.json();
+
+            const container = document.getElementById("activityList");
+            container.innerHTML = "";
+
+            if (!data.logs || data.logs.length === 0) {
+                container.innerHTML = "<p style='padding-left:40px'>No recent activity found.</p>";
+                return;
+            }
+
+            data.logs.forEach(log => {
+                const div = document.createElement("div");
+                div.className = "log";
+
+                div.innerHTML = `
+                    <span class="user-name">${log.username || "Unknown user"}</span>
+                    <span class="action-text">${log.action}</span>
+                    <span class="doc-name">${log.document_name}</span>
+                    <span class="timestamp">${new Date(log.created_at).toLocaleString()}</span>
+                `;
+
+                container.appendChild(div);
+            });
+        } catch (error) {
+            document.getElementById("activityList").innerHTML = 
+                `<p style='color:red; padding-left:40px'>Error loading activity. Ensure the API is running.</p>`;
+        }
+    }
+
+    loadActivity();
+</script>
+
+</body>
+</html>
