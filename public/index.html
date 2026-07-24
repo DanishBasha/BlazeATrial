@@ -1,30 +1,37 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script>
+        if (!sessionStorage.getItem("token")) {
+            window.location.href = "login_index.html";
+        }
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AI Knowledge Platform | Dashboard</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #4f46e5;
-            --primary-hover: #4338ca;
-            --bg: #f8fafc;
-            --sidebar: #ffffff;
-            --card: #ffffff;
-            --text-main: #1e293b;
-            --text-muted: #64748b;
-            --border: #e2e8f0;
-            --accent: #f5f3ff;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg: #0b0f19;
+            --sidebar: #101625;
+            --card-bg: #151b2c;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #1e293b;
+            --accent: rgba(99, 102, 241, 0.15);
             --danger: #ef4444;
+            --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+            --success: #10b981;
         }
 
         body {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Outfit', sans-serif;
             margin: 0;
             background-color: var(--bg);
             color: var(--text-main);
-            display: flex;
+            display: none;
             min-height: 100vh;
         }
 
@@ -40,6 +47,7 @@
             height: 100vh;
             box-sizing: border-box;
             z-index: 100;
+            box-shadow: 5px 0 25px rgba(0, 0, 0, 0.3);
         }
 
         .main-content {
@@ -49,8 +57,23 @@
             max-width: 1000px;
         }
 
-        h1 { font-size: 1.25rem; font-weight: 700; margin-bottom: 30px; color: var(--primary); }
-        h2 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 20px; font-weight: 700; }
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            background: linear-gradient(to right, #a5b4fc, #6366f1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        h2 {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
 
         /* --- Custom Upload Zone --- */
         .custom-file-upload {
@@ -58,64 +81,163 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 25px 15px;
-            border-radius: 12px;
+            padding: 30px 15px;
+            border-radius: 16px;
             cursor: pointer;
-            background: var(--bg);
-            transition: all 0.2s;
+            background: #0f1422;
+            transition: all 0.3s;
             text-align: center;
-            margin-bottom: 10px;
+            margin-bottom: 15px;
         }
 
-        .custom-file-upload:hover { border-color: var(--primary); background: var(--accent); }
+        .custom-file-upload:hover {
+            border-color: var(--primary);
+            background: var(--accent);
+        }
+
         #fileInput { display: none; }
-        #fileNameDisplay { font-size: 11px; color: var(--primary); font-weight: 600; margin-bottom: 10px; text-align: center; }
+        #fileNameDisplay {
+            font-size: 0.8rem;
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-align: center;
+            word-break: break-all;
+        }
 
         /* --- Form Elements --- */
-        input[type="text"] {
-            width: 100%; padding: 12px; border: 1px solid var(--border);
-            border-radius: 8px; font-size: 14px; margin-bottom: 10px; box-sizing: border-box;
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 12px 16px;
+            background: #0f1422;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: white;
+            font-size: 0.95rem;
+            box-sizing: border-box;
+            outline: none;
+            transition: all 0.2s;
+            margin-bottom: 20px;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus, input[type="password"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
         }
 
         button {
-            padding: 10px 16px; border-radius: 8px; border: 1px solid var(--border);
-            background: white; font-weight: 600; font-size: 13px; cursor: pointer; transition: all 0.2s;
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-main);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
         }
 
-        .btn-primary { background: var(--primary); color: white; border: none; }
-        .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        button:hover {
+            background: #1e293b;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
 
         /* --- Result Cards --- */
         .result {
-            background: var(--card); border: 1px solid var(--border);
-            padding: 24px; margin-bottom: 16px; border-radius: 16px;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            padding: 24px;
+            margin-bottom: 20px;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
         }
 
-        .result-actions { display: flex; gap: 8px; margin-top: 15px; flex-wrap: wrap; }
+        .result:hover {
+            border-color: var(--primary);
+        }
+
+        .result h3 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+            color: var(--text-main);
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .result-actions button {
+            padding: 8px 16px;
+            font-size: 0.8rem;
+        }
 
         /* --- Modal --- */
         .modal-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(15, 23, 42, 0.6); display: none; align-items: center; justify-content: center;
-            z-index: 1000; backdrop-filter: blur(4px);
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
         }
 
-        .modal { background: white; padding: 30px; border-radius: 20px; width: 90%; max-width: 420px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+        .modal {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 420px;
+            box-shadow: var(--shadow);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .modal-actions button {
+            padding: 10px 20px;
+        }
     </style>
 </head>
 <body>
 
 <div class="modal-overlay" id="customModal">
     <div class="modal">
-        <h3 id="modalTitle" style="margin-top:0">Action</h3>
-        <p id="modalBody" style="color: var(--text-muted); font-size: 14px; line-height: 1.5; margin-bottom: 20px;"></p>
+        <h3 id="modalTitle" style="margin-top:0; font-size:1.25rem;">Action</h3>
+        <p id="modalBody" style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.5; margin-bottom: 20px;"></p>
         <div id="modalInputContainer" style="display:none;">
             <input type="text" id="modalInput" placeholder="Enter your question...">
         </div>
-        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 25px;">
+        <div id="modalCheckboxContainer" style="display:none; text-align: left; margin: 15px 0;">
+            <p style="font-size: 0.9rem; font-weight: 600; color: var(--text-muted); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.05em;">Hide from roles:</p>
+            <div id="modalCheckboxes" style="display: flex; flex-direction: column; gap: 10px;"></div>
+        </div>
+        <div class="modal-actions">
             <button onclick="closeModal()">Cancel</button>
-            <button id="modalConfirmBtn" class="btn-primary" style="padding: 10px 20px;">Confirm</button>
+            <button id="modalConfirmBtn" class="btn-primary">Confirm</button>
         </div>
     </div>
 </div>
@@ -125,26 +247,30 @@
     
     <h2>Import Document</h2>
     <label for="fileInput" class="custom-file-upload">
-        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-bottom:8px; color:var(--primary)"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
-        <span style="font-size:13px; font-weight:500;">Select Document</span>
+        <svg width="28" height="28" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-bottom:8px; color:var(--primary)"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+        <span style="font-size:0.85rem; font-weight:600;">Select Document</span>
     </label>
-    <input type="file" id="fileInput" onchange="document.getElementById('fileNameDisplay').innerText = this.files[0].name">
-    <div id="fileNameDisplay"></div>
+    <input type="file" id="fileInput" multiple onchange="handleFileSelect(this)">
+    <div id="fileListDisplay" style="margin: 10px 0 15px 0; font-size: 0.8rem; text-align: left; display: flex; flex-direction: column; gap: 6px; color: var(--text-muted);"></div>
 
-    <input type="text" id="filenameInput" placeholder="Alias (optional)">
     <button class="btn-primary" onclick="uploadFile()" style="width: 100%;">Process & Upload</button>
 
     <div style="margin-top: auto;">
-        <button onclick="logout()" style="width: 100%; border-color: #fecaca; color: var(--danger)">Sign Out</button>
+        <button onclick="logout()" style="width: 100%; border-color: rgba(239, 68, 68, 0.4); color: var(--danger)">Sign Out</button>
     </div>
 </div>
 
 <div class="main-content">
-    <div style="margin-bottom: 40px;">
+    <div style="margin-bottom: 45px;">
         <h2>Global Search</h2>
-        <div style="display: flex; gap: 10px;">
-            <input type="text" id="query" placeholder="Search company intelligence..." style="margin-bottom:0">
-            <button class="btn-primary" onclick="search()" style="margin-top: 0;">Search</button>
+        <div style="display: flex; gap: 12px; align-items: center;">
+            <div style="position: relative; flex: 1;">
+                <input type="text" id="query" placeholder="Search company intelligence..." style="margin-bottom:0; padding-right: 45px;">
+                <button id="voiceSearchBtn" onclick="startVoiceSearch()" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: transparent; border: none; padding: 5px; cursor: pointer; display: flex; align-items: center; justify-content: center; width: auto; height: auto; margin: 0;">
+                    <svg id="micIcon" width="20" height="20" fill="none" stroke="#94a3b8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
+                </button>
+            </div>
+            <button class="btn-primary" onclick="search()" style="margin-top: 0; padding: 12px 24px;">Search</button>
         </div>
     </div>
 
@@ -156,21 +282,45 @@
 
 <script>
 const API_BASE = "http://localhost:5000";
-const token = localStorage.getItem("token");
+const token = sessionStorage.getItem("token");
 
-if(!token) window.location.href = "login.html";
+if(!token) {
+    window.location.href = "login_index.html";
+} else {
+    document.body.style.display = "flex";
+}
 validateSession();
 loadRecentDocuments();
 
 /* --- Modal Logic --- */
-function openModal({ title, body, showInput, onConfirm }) {
+function openModal({ title, body, showInput, checkboxes, onConfirm }) {
     const modal = document.getElementById('customModal');
     const input = document.getElementById('modalInput');
+    const cbContainer = document.getElementById('modalCheckboxContainer');
+    const cbList = document.getElementById('modalCheckboxes');
     const confirmBtn = document.getElementById('modalConfirmBtn');
     
     document.getElementById('modalTitle').innerText = title;
-    document.getElementById('modalBody').innerText = body;
+    document.getElementById('modalBody').innerText = body || "";
     document.getElementById('modalInputContainer').style.display = showInput ? 'block' : 'none';
+    
+    if (checkboxes && checkboxes.length > 0) {
+        cbContainer.style.display = 'block';
+        cbList.innerHTML = "";
+        checkboxes.forEach(cb => {
+            const div = document.createElement("div");
+            div.style.display = "flex";
+            div.style.alignItems = "center";
+            div.style.gap = "10px";
+            div.innerHTML = `
+                <input type="checkbox" id="${cb.id}" value="${cb.value}" style="width:auto; margin:0; cursor:pointer;">
+                <label for="${cb.id}" style="margin:0; cursor:pointer; font-weight:500; text-transform:none; font-size:0.95rem; color:var(--text-main);">${cb.label}</label>
+            `;
+            cbList.appendChild(div);
+        });
+    } else {
+        cbContainer.style.display = 'none';
+    }
     
     modal.style.display = 'flex';
     if(showInput) {
@@ -179,7 +329,20 @@ function openModal({ title, body, showInput, onConfirm }) {
     }
     
     confirmBtn.onclick = () => {
-        const value = showInput ? input.value : true;
+        let value;
+        if (showInput) {
+            value = input.value;
+        } else if (checkboxes) {
+            value = [];
+            checkboxes.forEach(cb => {
+                const el = document.getElementById(cb.id);
+                if (el && el.checked) {
+                    value.push(el.value);
+                }
+            });
+        } else {
+            value = true;
+        }
         onConfirm(value);
         closeModal();
     };
@@ -187,32 +350,134 @@ function openModal({ title, body, showInput, onConfirm }) {
 
 function closeModal() { document.getElementById('customModal').style.display = 'none'; }
 
+function parseJwt (token) {
+    try {
+        var base64Url = token.split('.')[1];
+        var base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        var jsonPayload = decodeURIComponent(window.atob(base64).split('').map(function(c) {
+            return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+        }).join(''));
+        return JSON.parse(jsonPayload);
+    } catch(e) {
+        return null;
+    }
+}
+
+function handleFileSelect(input) {
+    const container = document.getElementById("fileListDisplay");
+    container.innerHTML = "";
+    if (input.files && input.files.length > 0) {
+        Array.from(input.files).forEach(file => {
+            const div = document.createElement("div");
+            div.style.display = "flex";
+            div.style.justifyContent = "space-between";
+            div.style.alignItems = "center";
+            div.style.background = "rgba(255, 255, 255, 0.03)";
+            div.style.padding = "4px 8px";
+            div.style.borderRadius = "6px";
+            div.style.border = "1px solid var(--border)";
+            div.innerHTML = `
+                <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px;">${file.name}</span>
+                <span style="color: var(--primary); font-weight: 500; font-size: 0.75rem;">${(file.size / 1024).toFixed(1)} KB</span>
+            `;
+            container.appendChild(div);
+        });
+    }
+}
+
 /* --- Document Actions --- */
 async function uploadFile(){
-    const file = document.getElementById("fileInput").files[0];
-    const filename = document.getElementById("filenameInput").value;
-    if(!file){ openModal({title: 'Wait', body: 'Please select a file first.', onConfirm: () => {}}); return; }
+    const files = document.getElementById("fileInput").files;
+    if(!files || files.length === 0){ openModal({title: 'Wait', body: 'Please select one or more files first.', onConfirm: () => {}}); return; }
 
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("filename", filename);
+    const userPayload = parseJwt(token);
+    const role = userPayload ? userPayload.role : 'user';
 
-    try {
-        const res = await fetch("/api/upload", {
-            method: "POST",
-            headers: {"Authorization": `Bearer ${token}`},
-            body: formData
+    let options = [];
+    if (role === 'authority') {
+        options = [
+            { id: 'hideUser', label: 'Hide from Users', value: 'user' },
+            { id: 'hideManager', label: 'Hide from Managers', value: 'manager' },
+            { id: 'hideAdmin', label: 'Hide from Admins', value: 'admin' }
+        ];
+    } else if (role === 'admin') {
+        options = [
+            { id: 'hideUser', label: 'Hide from Users', value: 'user' },
+            { id: 'hideManager', label: 'Hide from Managers', value: 'manager' }
+        ];
+    } else if (role === 'manager') {
+        options = [
+            { id: 'hideUser', label: 'Hide from Users', value: 'user' }
+        ];
+    }
+
+    if (options.length > 0) {
+        openModal({
+            title: 'Upload Document Options',
+            body: `Configure visibility settings for the selected ${files.length} document(s):`,
+            checkboxes: options,
+            onConfirm: (excludedRoles) => {
+                proceedMultipleUpload(files, excludedRoles);
+            }
         });
-        const data = await res.json();
-        openModal({title: 'Status', body: data.message || data.error, onConfirm: () => loadRecentDocuments()});
-    } catch(err) { openModal({title: 'Error', body: 'Upload failed', onConfirm: () => {}}); }
+    } else {
+        proceedMultipleUpload(files, []);
+    }
+}
+
+async function proceedMultipleUpload(files, excludedRoles) {
+    openModal({
+        title: 'Uploading',
+        body: `Starting upload of ${files.length} document(s)...`
+    });
+
+    let successCount = 0;
+    let failCount = 0;
+
+    for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const formData = new FormData();
+        formData.append("filename", file.name);
+        formData.append("excludedRoles", JSON.stringify(excludedRoles));
+        formData.append("file", file);
+
+        document.getElementById('modalBody').innerText = `Uploading document ${i + 1} of ${files.length}: "${file.name}"...`;
+
+        try {
+            const res = await fetch(`${API_BASE}/api/upload`, {
+                method: "POST",
+                headers: {"Authorization": `Bearer ${token}`},
+                body: formData
+            });
+            const data = await res.json();
+            if (res.ok) {
+                successCount++;
+            } else {
+                console.error(`Failed uploading ${file.name}:`, data.error);
+                failCount++;
+            }
+        } catch(err) {
+            console.error(`Error uploading ${file.name}:`, err);
+            failCount++;
+        }
+    }
+
+    openModal({
+        title: 'Upload Results',
+        body: `Successfully uploaded: ${successCount} document(s).\nFailed uploads: ${failCount} document(s).`,
+        onConfirm: () => {
+            loadRecentDocuments();
+            document.getElementById("fileInput").value = "";
+            document.getElementById("fileListDisplay").innerHTML = "";
+        }
+    });
 }
 
 async function search(){
     const query = document.getElementById("query").value.trim();
     if(!query) return;
     const container = document.getElementById("results");
-    container.innerHTML = "<p>Searching...</p>";
+    container.innerHTML = "<p style='color: var(--text-muted);'>Searching...</p>";
 
     try {
         const res = await fetch(`${API_BASE}/api/hybrid-search?query=${encodeURIComponent(query)}`, {
@@ -220,16 +485,21 @@ async function search(){
         });
         const data = await res.json();
         container.innerHTML = "";
+        if (!data.results || data.results.length === 0) {
+            container.innerHTML = "<p style='color: var(--text-muted);'>No matching results found.</p>";
+            return;
+        }
         data.results.forEach(doc => {
             const div = document.createElement("div");
             div.className = "result";
             div.innerHTML = `
                 <h3>${doc.filename}</h3>
-                <p style="font-size:14px; color:var(--text-muted);">${doc.summary || "No summary"}</p>
+                <p style="font-size:0.95rem; color:var(--text-muted); line-height:1.5;">${doc.summary || "No summary available."}</p>
                 <div class="result-actions">
-                    <a href="/uploads/${doc.filename}" target="_blank"><button>View Source</button></a>
+                    <a href="${API_BASE}/uploads/${doc.filename}" target="_blank"><button>View Source</button></a>
                     <button class="btn-primary" onclick="askAI(${doc.id})">Ask AI</button>
-                    <button onclick="deleteDoc(${doc.id})" style="color:var(--danger)">Delete</button>
+                    <button onclick="editDoc(${doc.id}, '${doc.filename}')">Rename</button>
+                    <button onclick="deleteDoc(${doc.id})" style="border-color: rgba(239, 68, 68, 0.4); color:var(--danger)">Delete</button>
                 </div>
                 <div id="answer-${doc.id}"></div>
             `;
@@ -246,67 +516,63 @@ async function askAI(docId){
         onConfirm: async (question) => {
             if(!question) return;
             const box = document.getElementById(`answer-${docId}`);
-            box.innerHTML = "<div style='background:#f5f3ff; padding:15px; margin-top:10px;'>Thinking...</div>";
+            box.innerHTML = "<div style='background:#101625; color: var(--text-muted); padding:15px; margin-top:15px; border-radius:10px; border: 1px solid var(--border);'>Thinking...</div>";
             const res = await fetch(`${API_BASE}/api/ask`, {
                 method: "POST",
-                headers: {"Content-Type": "application/json"},
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
                 body: JSON.stringify({docId, question})
             });
             const data = await res.json();
-            box.innerHTML = `<div style="background:#f5f3ff; padding:15px; border-radius:10px; margin-top:10px; border-left:4px solid var(--primary)">${data.answer}</div>`;
+            box.innerHTML = `<div style="background:#101625; padding:15px; border-radius:10px; margin-top:15px; border-left:4px solid var(--primary); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); border-right: 1px solid var(--border);">${data.answer}</div>`;
         }
     });
 }
 
 async function deleteDoc(id){
+    openModal({
+        title: 'Confirm Removal',
+        body: 'Permanently delete this document?',
+        onConfirm: async () => {
+            try{
+                const res = await fetch(`${API_BASE}/api/upload/${id}`,{
+                    method:"DELETE",
+                    headers:{
+                        "Authorization":`Bearer ${token}`
+                    }
+                });
 
-openModal({
-title: 'Confirm Removal',
-body: 'Permanently delete this document?',
-onConfirm: async () => {
+                const data = await res.json();
 
-try{
+                if(!res.ok){
+                    openModal({
+                        title:"Error",
+                        body:data.error || "Delete failed",
+                        onConfirm:()=>{}
+                    });
+                    return;
+                }
 
-const res = await fetch(`${API_BASE}/api/upload/${id}`,{
-method:"DELETE",
-headers:{
-"Authorization":`Bearer ${token}`
-}
-});
+                openModal({
+                    title:"Success",
+                    body:data.message || "Document deleted",
+                    onConfirm:()=>{
+                        search();
+                        loadRecentDocuments();
+                    }
+                });
 
-const data = await res.json();
-
-if(!res.ok){
-openModal({
-title:"Error",
-body:data.error || "Delete failed",
-onConfirm:()=>{}
-});
-return;
-}
-
-openModal({
-title:"Success",
-body:data.message || "Document deleted",
-onConfirm:()=>{
-search();
-loadRecentDocuments();
-}
-});
-
-}catch(err){
-
-openModal({
-title:"Error",
-body:"Server error while deleting document",
-onConfirm:()=>{}
-});
-
-}
-
-}
-});
-
+            }catch(err){
+                openModal({
+                    title:"Error",
+                    body:"Server error while deleting document",
+                    onConfirm:()=>{}
+                });
+            }
+        }
+    });
 }
 
 async function validateSession(){
@@ -322,22 +588,136 @@ async function loadRecentDocuments(){
         const data = await res.json();
         const container = document.getElementById("recentDocs");
         container.innerHTML = "";
+        
+        if (!data.documents || data.documents.length === 0) {
+            container.innerHTML = '<p style="color: var(--text-muted); font-size: 0.9rem;">No documents uploaded recently.</p>';
+            return;
+        }
+
         data.documents.forEach(doc => {
             const div = document.createElement("div");
             div.className = "result";
             div.innerHTML = `
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <h3 style="font-size:14px; margin:0;">${doc.filename}</h3>
-                    <a href="/uploads/${doc.filename}" target="_blank"><button style="font-size:11px; padding:4px 8px;">View Source</button></a>
+                    <h3 style="font-size:1rem; margin:0;">${doc.filename}</h3>
+                    <a href="${API_BASE}/uploads/${doc.filename}" target="_blank"><button style="font-size:0.8rem; padding:6px 12px;">View Source</button></a>
                 </div>
-                <p style="font-size:12px; margin-top:8px;">${doc.summary?.substring(0,80)}...</p>
+                <p style="font-size:0.9rem; margin-top:12px; color: var(--text-muted);">${doc.summary ? doc.summary.substring(0,120) + '...' : 'No summary available.'}</p>
+                <div class="result-actions" style="margin-top: 15px;">
+                    <button style="font-size:0.8rem; padding:6px 12px;" onclick="editDoc(${doc.id}, '${doc.filename}')">Rename</button>
+                    <button style="font-size:0.8rem; padding:6px 12px; border-color: rgba(239, 68, 68, 0.4); color:var(--danger)" onclick="deleteDoc(${doc.id})">Delete</button>
+                </div>
             `;
             container.appendChild(div);
         });
     } catch(err) {}
 }
 
-function logout(){ localStorage.removeItem("token"); window.location.href = "login.html"; }
+function startVoiceSearch() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+        alert("Voice search is not supported in this browser. Please use Chrome or Safari.");
+        return;
+    }
+
+    const recognition = new SpeechRecognition();
+    const micIcon = document.getElementById("micIcon");
+    const voiceSearchBtn = document.getElementById("voiceSearchBtn");
+
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    // Change UI to listening state
+    micIcon.style.stroke = "#ef4444"; // Pulsing red mic
+    voiceSearchBtn.style.animation = "pulse 0.8s infinite alternate";
+
+    // Add keyframes if not present
+    if (!document.getElementById("micPulseStyle")) {
+        const style = document.createElement("style");
+        style.id = "micPulseStyle";
+        style.innerHTML = `
+            @keyframes pulse {
+                from { transform: translateY(-50%) scale(1); }
+                to { transform: translateY(-50%) scale(1.25); }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+
+    recognition.start();
+
+    recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById("query").value = transcript;
+        search(); // Automatically trigger search
+    };
+
+    recognition.onspeechend = () => {
+        recognition.stop();
+        resetMicUI();
+    };
+
+    recognition.onerror = (event) => {
+        console.error("Speech recognition error", event.error);
+        resetMicUI();
+    };
+
+    recognition.onend = () => {
+        resetMicUI();
+    };
+
+    function resetMicUI() {
+        micIcon.style.stroke = "#94a3b8";
+        voiceSearchBtn.style.animation = "none";
+    }
+}
+
+async function editDoc(id, currentName) {
+    openModal({
+        title: 'Rename Document',
+        body: 'Enter a new filename/alias for this document:',
+        showInput: true,
+        onConfirm: async (newName) => {
+            if (!newName || newName.trim() === "") return;
+            try {
+                const res = await fetch(`${API_BASE}/api/upload/${id}`, {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ newName: newName.trim() })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    openModal({
+                        title: 'Success',
+                        body: 'Document renamed successfully',
+                        onConfirm: () => {
+                            search();
+                            loadRecentDocuments();
+                        }
+                    });
+                } else {
+                    openModal({
+                        title: 'Error',
+                        body: data.error || 'Failed to rename document',
+                        onConfirm: () => {}
+                    });
+                }
+            } catch(e) {
+                openModal({
+                    title: 'Error',
+                    body: 'Server error while renaming document',
+                    onConfirm: () => {}
+                });
+            }
+        }
+    });
+}
+
+function logout(){ sessionStorage.removeItem("token"); window.location.href = "login_index.html"; }
 </script>
 </body>
 </html>

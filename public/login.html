@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>Login</title>
-
+<title>Login | KnowledgeOS</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  /* Reset and Modern Base */
   * {
     box-sizing: border-box;
     margin: 0;
@@ -12,86 +13,95 @@
   }
 
   body {
-    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    font-family: 'Outfit', sans-serif;
+    background: #0b0f19;
     display: flex;
     justify-content: center;
     align-items: center;
     height: 100vh;
-    color: #333;
+    color: #f8fafc;
   }
 
-  /* The Container */
   .box {
-    background: white;
+    background: #151b2c;
+    border: 1px solid #1e293b;
     padding: 40px;
-    border-radius: 12px;
-    width: 360px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    border-radius: 20px;
+    width: 380px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
     text-align: center;
+    transition: transform 0.3s ease, border-color 0.3s ease;
+  }
+
+  .box:hover {
+    border-color: #6366f1;
   }
 
   h2 {
     margin-bottom: 25px;
-    font-weight: 600;
-    color: #444;
-    letter-spacing: -0.5px;
+    font-weight: 700;
+    font-size: 1.8rem;
+    background: linear-gradient(to right, #a5b4fc, #6366f1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
   }
 
-  /* Input Styling */
   input {
     width: 100%;
-    padding: 12px 15px;
+    padding: 12px 16px;
     margin-top: 15px;
-    border: 1px solid #ddd;
-    border-radius: 6px;
+    background: #0f1422;
+    border: 1px solid #1e293b;
+    border-radius: 10px;
+    color: white;
     font-size: 14px;
-    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    transition: all 0.3s ease;
     outline: none;
+    font-family: inherit;
   }
 
   input:focus {
-    border-color: #764ba2;
-    box-shadow: 0 0 0 3px rgba(118, 75, 162, 0.1);
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
   }
 
-  /* Button Styling */
   button {
     margin-top: 25px;
     width: 100%;
     padding: 12px;
     cursor: pointer;
     border: none;
-    background: #764ba2;
+    background: #6366f1;
     color: white;
-    border-radius: 6px;
+    border-radius: 10px;
     font-size: 16px;
     font-weight: 600;
-    transition: background 0.3s ease, transform 0.1s ease;
+    transition: all 0.2s ease;
+    font-family: inherit;
   }
 
   button:hover {
-    background: #5a3782;
+    background: #4f46e5;
+    transform: translateY(-1px);
   }
 
   button:active {
-    transform: scale(0.98);
+    transform: translateY(0);
   }
 
-  /* Small Footer text */
   .footer {
     margin-top: 20px;
     font-size: 12px;
-    color: #888;
+    color: #94a3b8;
+    letter-spacing: 0.05em;
   }
 </style>
-
 </head>
-
 <body>
 
 <div class="box">
-  <h2>Welcome Back</h2>
+  <h2>KnowledgeOS</h2>
+  <p style="color: #94a3b8; font-size: 0.85rem; margin-top: -15px; margin-bottom: 20px;">Administrative & Portal Access</p>
 
   <input id="username" placeholder="Username" autocomplete="off">
   <input id="password" type="password" placeholder="Password">
@@ -104,7 +114,6 @@
 </div>
 
 <script>
-  // Your original logic preserved exactly as requested
   const API_BASE = "http://localhost:5000";
 
   async function login(){
@@ -125,13 +134,18 @@
     const data = await res.json();
 
     if(data.token){
-      localStorage.setItem("token",data.token);
-      window.location.href = "http://localhost:5000/index.html";
+      sessionStorage.setItem("token",data.token);
+      if (data.role === "owner") {
+        window.location.href = "owner.html";
+      } else if (data.role === "authority") {
+        window.location.href = "admin_company.html";
+      } else {
+        window.location.href = "index.html";
+      }
     }else{
-      alert("Login failed");
+      alert("Login failed: " + (data.error || "Incorrect credentials"));
     }
   }
 </script>
-
 </body>
 </html>

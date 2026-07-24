@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Login | KnowledgeOS</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: #0b0f19;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    color: #f8fafc;
+  }
+
+  .box {
+    background: #151b2c;
+    border: 1px solid #1e293b;
+    padding: 40px;
+    border-radius: 20px;
+    width: 380px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+    text-align: center;
+  }
+
+  h2 {
+    margin-bottom: 25px;
+    font-weight: 700;
+    font-size: 1.8rem;
+    background: linear-gradient(to right, #a5b4fc, #6366f1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  input {
+    width: 100%;
+    padding: 12px 16px;
+    margin-top: 15px;
+    background: #0f1422;
+    border: 1px solid #1e293b;
+    border-radius: 10px;
+    color: white;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    outline: none;
+    font-family: inherit;
+  }
+
+  input:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+  }
+
+  button {
+    margin-top: 25px;
+    width: 100%;
+    padding: 12px;
+    cursor: pointer;
+    border: none;
+    background: #6366f1;
+    color: white;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    font-family: inherit;
+  }
+
+  button:hover {
+    background: #4f46e5;
+  }
+
+  .footer {
+    margin-top: 20px;
+    font-size: 12px;
+    color: #94a3b8;
+    letter-spacing: 0.05em;
+  }
+</style>
+</head>
+<body>
+
+<div class="box">
+  <h2>KnowledgeOS Login</h2>
+  <p style="color: #94a3b8; font-size: 0.85rem; margin-top: -15px; margin-bottom: 20px;">Search & Intelligence Portal</p>
+
+  <input id="username" placeholder="Username" autocomplete="off">
+  <input id="password" type="password" placeholder="Password">
+
+  <button onclick="login()">Sign In</button>
+
+  <div class="footer">
+    Secure Access Portal
+  </div>
+</div>
+
+<script>
+  const API_BASE = "http://localhost:5000";
+
+  async function login(){
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+
+    const res = await fetch(`${API_BASE}/api/auth/login`,{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json"
+      },
+      body:JSON.stringify({
+        username:username,
+        password:password
+      })
+    });
+
+    const data = await res.json();
+
+    if(data.token){
+      sessionStorage.setItem("token",data.token);
+      // This login page always redirects to the main search portal index.html
+      window.location.href = "index.html";
+    }else{
+      alert("Login failed: " + (data.error || "Incorrect credentials"));
+    }
+  }
+</script>
+</body>
+</html>

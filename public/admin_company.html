@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>
+        if (!sessionStorage.getItem("token")) {
+            window.location.href = "login.html";
+        }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Admin | Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --bg: #0b0f19;
+            --card-bg: #151b2c;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #1e293b;
+            --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+            --success: #10b981;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            margin: 0;
+            background-color: var(--bg);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 40px 20px;
+            display: none;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0;
+            background: linear-gradient(to right, #a5b4fc, #6366f1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        h2, h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+            color: var(--text-main);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+        }
+
+        .stat-card h4 {
+            font-size: 2.2rem;
+            margin: 0;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .stat-card p {
+            margin: 8px 0 0 0;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.1em;
+            font-weight: 600;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        /* Forms */
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 16px;
+            background: #0f1422;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: white;
+            font-size: 0.95rem;
+            box-sizing: border-box;
+            outline: none;
+            transition: all 0.2s;
+            margin-bottom: 20px;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        select option {
+            background: var(--card-bg);
+            color: white;
+        }
+
+        button {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        button:hover {
+            background: var(--primary-hover);
+        }
+
+        button.btn-secondary {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            width: auto;
+            padding: 8px 16px;
+        }
+
+        button.btn-secondary:hover {
+            background: #1e293b;
+        }
+
+        /* Users list */
+        .user-item {
+            background: #0f1422;
+            border: 1px solid var(--border);
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: border-color 0.2s;
+        }
+
+        .user-item:hover {
+            border-color: var(--primary);
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 1.05rem;
+        }
+
+        .user-role {
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-top: 6px;
+            letter-spacing: 0.05em;
+            display: inline-block;
+            align-self: flex-start;
+        }
+
+        .role-admin {
+            background: rgba(99, 102, 241, 0.15);
+            color: #a5b4fc;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .role-manager {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fde047;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .role-user {
+            background: rgba(16, 185, 129, 0.15);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-action {
+            width: auto;
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            border-radius: 6px;
+            font-weight: 500;
+        }
+
+        .btn-edit {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-edit:hover { background: var(--primary); color: white; }
+
+        .btn-pass {
+            background: transparent;
+            border: 1px solid var(--text-muted);
+            color: var(--text-muted);
+        }
+
+        .btn-pass:hover { background: var(--text-muted); color: white; }
+
+        .btn-delete {
+            background: transparent;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+        }
+
+        .btn-delete:hover { background: var(--danger); color: white; }
+
+        /* Activity Logs */
+        .log-item {
+            border-bottom: 1px solid var(--border);
+            padding: 14px 0;
+            font-size: 0.9rem;
+        }
+
+        .log-item:last-child {
+            border-bottom: none;
+        }
+
+        .log-meta {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Custom Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            padding: 30px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: var(--shadow);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .modal-actions button {
+            width: auto;
+        }
+
+        /* Toast notifications */
+        #toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            min-width: 280px;
+            padding: 16px;
+            background: #1e293b;
+            color: white;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--primary);
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast.error {
+            border-left-color: var(--danger);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<div class="container">
+    <header>
+        <div>
+            <h1 id="portalHeader">Company Admin Console</h1>
+            <p id="companySub" style="color: var(--text-muted); margin: 5px 0 0 0;">Management dashboard</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <button class="btn-secondary" onclick="window.location.href='index.html'">KnowledgeOS</button>
+            <button class="btn-secondary" onclick="logout()">Sign Out</button>
+        </div>
+    </header>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h4 id="statAdmins">0</h4>
+            <p>Admins & Managers</p>
+        </div>
+        <div class="stat-card">
+            <h4 id="statUsers">0</h4>
+            <p>Standard Users</p>
+        </div>
+        <div class="stat-card">
+            <h4 id="statDocuments">0</h4>
+            <p>Documents Uploaded</p>
+        </div>
+    </div>
+
+    <div class="main-layout">
+        <div style="display: flex; flex-direction: column; gap: 30px;">
+            <div class="panel">
+                <h3>Add User Account</h3>
+                <label for="newUsername">Username</label>
+                <input type="text" id="newUsername" placeholder="e.g. johndoe">
+
+                <label for="newPassword">Password</label>
+                <input type="password" id="newPassword" placeholder="••••••••">
+
+                <label for="newRole">Access Level</label>
+                <select id="newRole">
+                    <option value="user">User</option>
+                    <option value="admin">Admin</option>
+                    <option value="manager">Manager</option>
+                </select>
+
+                <button onclick="addUser()">Create Account</button>
+            </div>
+
+            <div class="panel">
+                <h3>Recent Company Activity</h3>
+                <div id="activityLogs">
+                    <p style="color: var(--text-muted);">Loading activity...</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3>Active Accounts</h3>
+            <div id="userList">
+                <p style="color: var(--text-muted);">Loading user directory...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div id="customModal" class="modal-overlay">
+    <div class="modal-content">
+        <h3 id="modalTitle">Title</h3>
+        <input type="text" id="modalInput" style="display:none;">
+        <select id="modalSelect" style="display:none;"></select>
+        <p id="modalDesc" style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px; display:none;"></p>
+        <div class="modal-actions">
+            <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+            <button id="modalConfirmBtn">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_BASE = "http://localhost:5000";
+    const token = sessionStorage.getItem("token");
+
+    if(!token) {
+        window.location.href = "login.html";
+    }
+
+    // Decode token helper
+    function parseJwt (token) {
+        try {
+            var base64Url = token.split('.')[1];
+            var base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+            var jsonPayload = decodeURIComponent(window.atob(base64).split('').map(function(c) {
+                return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+            }).join(''));
+            return JSON.parse(jsonPayload);
+        } catch(e) {
+            return null;
+        }
+    }
+
+    const userPayload = parseJwt(token);
+    let companyId = null;
+
+    if (userPayload) {
+        companyId = userPayload.company_id;
+    }
+
+    if (!companyId || userPayload.role !== 'authority') {
+        alert("Unauthorized access. Authority only.");
+        window.location.href = "login.html";
+    } else {
+        document.body.style.display = "block";
+    }
+
+    function showToast(message, isError = false) {
+        const container = document.getElementById("toast-container");
+        const toast = document.createElement("div");
+        toast.className = `toast ${isError ? 'error' : ''}`;
+        toast.innerText = message;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 4000);
+    }
+
+    async function loadCompanyDetails() {
+        try {
+            const res = await fetch(`${API_BASE}/api/admin/company/${companyId}`, {
+                headers: { "Authorization": `Bearer ${token}` }
+            });
+            if (res.status === 401 || res.status === 403) logout();
+            const data = await res.json();
+            
+            document.getElementById("portalHeader").innerText = `${data.company.name} Console`;
+            document.getElementById("companySub").innerText = `Administration Dashboard`;
+
+            const container = document.getElementById("userList");
+            container.innerHTML = "";
+
+            if (!data.users || data.users.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-muted);">No users registered.</p>';
+                return;
+            }
+
+            data.users.forEach(user => {
+                const div = document.createElement("div");
+                div.className = "user-item";
+                let roleClass = 'role-user';
+                if (user.role === 'admin') roleClass = 'role-admin';
+                else if (user.role === 'manager') roleClass = 'role-manager';
+
+                div.innerHTML = `
+                    <div class="user-info">
+                        <span class="user-name">${user.username}</span>
+                        <div><span class="user-role ${roleClass}">${user.role}</span></div>
+                    </div>
+                    <div class="actions">
+                        <button class="btn-action btn-edit" onclick="editUsername(${user.id}, '${user.username}')">Rename</button>
+                        <button class="btn-action btn-edit" style="border-color: #f59e0b; color: #d97706;" onclick="changeRole(${user.id}, '${user.role}')">Role</button>
+                        <button class="btn-action btn-pass" onclick="changePassword(${user.id})">Password</button>
+                        <button class="btn-action btn-delete" onclick="deleteUser(${user.id}, '${user.username}')">Delete</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        } catch(e) {
+            showToast("Failed to load company details", true);
+        }
+    }
+
+    async function loadStats() {
+        try {
+            const res = await fetch(`${API_BASE}/api/admin/dashboard`, {
+                headers: { "Authorization": `Bearer ${token}` }
+            });
+            const data = await res.json();
+            document.getElementById("statAdmins").innerText = data.admins || 0;
+            document.getElementById("statUsers").innerText = data.users || 0;
+            document.getElementById("statDocuments").innerText = data.documents || 0;
+        } catch(e) {
+            console.error(e);
+        }
+    }
+
+    async function loadActivity() {
+        try {
+            const res = await fetch(`${API_BASE}/api/admin/activity`, {
+                headers: { "Authorization": `Bearer ${token}` }
+            });
+            const data = await res.json();
+            const container = document.getElementById("activityLogs");
+            container.innerHTML = "";
+
+            if (!data.logs || data.logs.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-muted);">No activity recorded.</p>';
+                return;
+            }
+
+            data.logs.forEach(log => {
+                const div = document.createElement("div");
+                div.className = "log-item";
+                const date = new Date(log.created_at).toLocaleString();
+                div.innerHTML = `
+                    <div><strong>${log.username}</strong> performed <strong>${log.action}</strong> on <em>${log.document_name || 'N/A'}</em></div>
+                    <div class="log-meta">${date}</div>
+                `;
+                container.appendChild(div);
+            });
+        } catch(e) {
+            console.error(e);
+        }
+    }
+
+    async function addUser() {
+        const usernameInput = document.getElementById("newUsername");
+        const passwordInput = document.getElementById("newPassword");
+        const role = document.getElementById("newRole").value;
+
+        const username = usernameInput.value.trim();
+        const password = passwordInput.value.trim();
+
+        if (!username || !password) {
+            return showToast("Credentials cannot be empty", true);
+        }
+
+        try {
+            const res = await fetch(`${API_BASE}/api/auth/register`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    username,
+                    password,
+                    role,
+                    company_id: companyId
+                })
+            });
+
+            if (res.ok) {
+                showToast("Account created successfully!");
+                usernameInput.value = "";
+                passwordInput.value = "";
+                loadCompanyDetails();
+                loadStats();
+                loadActivity();
+            } else {
+                const data = await res.json();
+                showToast(data.error || "Failed to create account", true);
+            }
+        } catch(e) {
+            showToast("Server error during registration", true);
+        }
+    }
+
+    // Modal logic
+    let modalCallback = null;
+    function openModal({ title, showInput, showSelect, selectOptions, desc, confirmText, confirmClass, onConfirm }) {
+        document.getElementById("modalTitle").innerText = title;
+        const input = document.getElementById("modalInput");
+        const select = document.getElementById("modalSelect");
+        const description = document.getElementById("modalDesc");
+        const confirmBtn = document.getElementById("modalConfirmBtn");
+
+        if (showInput) {
+            input.style.display = "block";
+            input.value = "";
+        } else {
+            input.style.display = "none";
+        }
+
+        if (showSelect) {
+            select.style.display = "block";
+            select.innerHTML = "";
+            selectOptions.forEach(opt => {
+                const o = document.createElement("option");
+                o.value = opt.value;
+                o.innerText = opt.label;
+                select.appendChild(o);
+            });
+        } else {
+            select.style.display = "none";
+        }
+
+        if (desc) {
+            description.style.display = "block";
+            description.innerText = desc;
+        } else {
+            description.style.display = "none";
+        }
+
+        confirmBtn.className = confirmClass || "";
+        confirmBtn.innerText = confirmText || "Confirm";
+        
+        modalCallback = onConfirm;
+        document.getElementById("customModal").style.display = "flex";
+    }
+
+    function closeModal() {
+        document.getElementById("customModal").style.display = "none";
+        modalCallback = null;
+    }
+
+    document.getElementById("modalConfirmBtn").onclick = () => {
+        if (modalCallback) {
+            const inputVal = document.getElementById("modalInput").value;
+            const selectVal = document.getElementById("modalSelect").value;
+            modalCallback({ inputVal, selectVal });
+        }
+        closeModal();
+    };
+
+    function editUsername(id, currentName) {
+        openModal({
+            title: "Rename User",
+            showInput: true,
+            onConfirm: async ({ inputVal }) => {
+                if (!inputVal.trim()) return showToast("Username required", true);
+                try {
+                    const res = await fetch(`${API_BASE}/api/auth/update/${id}`, {
+                        method: "PUT",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Authorization": `Bearer ${token}`
+                        },
+                        body: JSON.stringify({ username: inputVal })
+                    });
+                    if (res.ok) {
+                        showToast("User renamed successfully");
+                        loadCompanyDetails();
+                    } else {
+                        const data = await res.json();
+                        showToast(data.error || "Update failed", true);
+                    }
+                } catch(e) {
+                    showToast("Update failed", true);
+                }
+            }
+        });
+    }
+
+    function changeRole(id, currentRole) {
+        openModal({
+            title: "Update User Access level",
+            showSelect: true,
+            selectOptions: [
+                { value: "user", label: "User" },
+                { value: "admin", label: "Admin" },
+                { value: "manager", label: "Manager" }
+            ],
+            onConfirm: async ({ selectVal }) => {
+                try {
+                    const res = await fetch(`${API_BASE}/api/auth/update/${id}`, {
+                        method: "PUT",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Authorization": `Bearer ${token}`
+                        },
+                        body: JSON.stringify({ role: selectVal })
+                    });
+                    if (res.ok) {
+                        showToast("User role updated");
+                        loadCompanyDetails();
+                        loadStats();
+                    } else {
+                        const data = await res.json();
+                        showToast(data.error || "Update failed", true);
+                    }
+                } catch(e) {
+                    showToast("Update failed", true);
+                }
+            }
+        });
+    }
+
+    function changePassword(id) {
+        openModal({
+            title: "Change Password",
+            showInput: true,
+            onConfirm: async ({ inputVal }) => {
+                if (!inputVal.trim()) return showToast("Password cannot be empty", true);
+                try {
+                    const res = await fetch(`${API_BASE}/api/auth/update/${id}`, {
+                        method: "PUT",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Authorization": `Bearer ${token}`
+                        },
+                        body: JSON.stringify({ password: inputVal })
+                    });
+                    if (res.ok) {
+                        showToast("Password updated successfully");
+                    } else {
+                        const data = await res.json();
+                        showToast(data.error || "Update failed", true);
+                    }
+                } catch(e) {
+                    showToast("Update failed", true);
+                }
+            }
+        });
+    }
+
+    function deleteUser(id, name) {
+        openModal({
+            title: "Delete Account",
+            desc: `Are you sure you want to permanently delete "${name}"?`,
+            confirmText: "Delete Account",
+            confirmClass: "btn-delete",
+            onConfirm: async () => {
+                try {
+                    const res = await fetch(`${API_BASE}/api/auth/delete/${id}`, {
+                        method: "DELETE",
+                        headers: { "Authorization": `Bearer ${token}` }
+                    });
+                    if (res.ok) {
+                        showToast("User account deleted");
+                        loadCompanyDetails();
+                        loadStats();
+                    } else {
+                        const data = await res.json();
+                        showToast(data.error || "Delete failed", true);
+                    }
+                } catch(e) {
+                    showToast("Delete failed", true);
+                }
+            }
+        });
+    }
+
+    function logout() {
+        sessionStorage.removeItem("token");
+        window.location.href = "login.html";
+    }
+
+    // Init
+    loadCompanyDetails();
+    loadStats();
+    loadActivity();
+</script>
+</body>
+</html>

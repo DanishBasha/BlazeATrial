@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const pool = require("../config/db");
 const { getEmbedding } = require("../ai/embedding");
+const authMiddleware = require("../middleware/auth");
 
 // Cosine similarity function
 function cosineSimilarity(vecA, vecB) {
@@ -21,8 +22,8 @@ function cosineSimilarity(vecA, vecB) {
   return dot / (magA * magB);
 }
 
-// Semantic search route
-router.get("/", async (req, res) => {
+// Semantic search route secured with authMiddleware and filtered by company_id and excluded_roles
+router.get("/", authMiddleware, async (req, res) => {
   try {
     const query = req.query.q;
 
@@ -33,9 +34,10 @@ router.get("/", async (req, res) => {
     // Generate embedding for query
     const queryEmbedding = await getEmbedding(query);
 
-    // Fetch documents
+    // Fetch documents belonging to the user's company and visible to their role
     const result = await pool.query(
-      "SELECT id, filename, embedding FROM documents"
+      "SELECT id, filename, embedding FROM documents WHERE company_id = $1 AND NOT ($2 = ANY(excluded_roles))",
+      [req.user.company_id, req.user.role]
     );
 
     let scored = [];
@@ -47,13 +49,13 @@ router.get("/", async (req, res) => {
 
       const score = cosineSimilarity(queryEmbedding, docEmbedding);
 
-if (score > 0.45) {
-  scored.push({
-    id: doc.id,
-    filename: doc.filename,
-    similarity: score
-  });
-}
+      if (score > 0.45) {
+        scored.push({
+          id: doc.id,
+          filename: doc.filename,
+          similarity: score
+        });
+      }
     }
 
     // Sort by similarity

@@ -26,7 +26,6 @@ function cosineSimilarity(vecA, vecB) {
 
 router.get("/", authMiddleware, async (req, res) => {
   try {
-
     let query = req.query.query;
 
     if (!query) {
@@ -38,16 +37,15 @@ router.get("/", authMiddleware, async (req, res) => {
     // create embedding for semantic search
     const queryEmbedding = await getEmbedding(query);
 
-    // load all documents
+    // load all documents visible to the user's role (not in excluded_roles)
     const allDocs = await pool.query(
-  "SELECT id, filename, content, summary, embedding FROM documents WHERE company_id = $1",
-  [req.user.company_id]
-);
+      "SELECT id, filename, content, summary, embedding FROM documents WHERE company_id = $1 AND NOT ($2 = ANY(excluded_roles))",
+      [req.user.company_id, req.user.role]
+    );
 
     let results = [];
 
     for (let doc of allDocs.rows) {
-
       if (!doc.embedding) continue;
 
       const docEmbedding = JSON.parse(doc.embedding);
@@ -82,11 +80,10 @@ router.get("/", authMiddleware, async (req, res) => {
       });
     }
 
-    // rank documents
+    // Sort by hybrid rank
     results.sort((a, b) => b.hybridScore - a.hybridScore);
 
     res.json({
-      method: "hybrid",
       results: results.slice(0, 10)
     });
 
