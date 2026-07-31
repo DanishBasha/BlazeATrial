@@ -2,6 +2,9 @@ const express = require("express");
 const router = express.Router();
 const pool = require("../config/db");
 const authMiddleware = require("../middleware/auth");
+const bcrypt = require("bcrypt");
+const nodemailer = require("nodemailer");
+const crypto = require("crypto");
 
 // Apply authMiddleware to all routes in admin
 router.use(authMiddleware);
@@ -173,6 +176,140 @@ router.get("/activity", async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Failed to load activity logs" });
+  }
+});
+
+router.post("/bulk-register", async (req, res) => {
+  if (req.user.role !== "authority") {
+    return res.status(403).json({ error: "Access denied. Authority only." });
+  }
+
+  const { employees } = req.body;
+  if (!employees || !Array.isArray(employees) || employees.length === 0) {
+    return res.status(400).json({ error: "No employee data provided." });
+  }
+
+  const companyId = req.user.company_id;
+  const client = await pool.connect();
+  const createdUsers = [];
+  const errors = [];
+
+  try {
+    await client.query("BEGIN");
+
+    // Configure SMTP transport
+    const mailConfigured = process.env.SMTP_USER && process.env.SMTP_PASS;
+    let transporter = null;
+    if (mailConfigured) {
+      transporter = nodemailer.createTransport({
+        host: process.env.SMTP_HOST || "smtp.gmail.com",
+        port: parseInt(process.env.SMTP_PORT) || 587,
+        secure: process.env.SMTP_SECURE === "true",
+        auth: {
+          user: process.env.SMTP_USER,
+          pass: process.env.SMTP_PASS
+        }
+      });
+    }
+
+    for (let i = 0; i < employees.length; i++) {
+      let { role, email } = employees[i];
+
+      if (!role || !email) {
+        errors.push(`Row ${i + 1}: Missing fields. Both role and email are required.`);
+        continue;
+      }
+
+      const emailStr = email.trim().toLowerCase();
+      const username = emailStr; // email id is user id
+
+      // Always auto-generate a secure, unique password on the backend
+      const password = crypto.randomBytes(8).toString("hex");
+
+      const validRoles = ["manager", "user", "developer", "hr", "sales", "analyst", "support"];
+      if (!validRoles.includes(role.toLowerCase())) {
+        errors.push(`Row ${i + 1} (${emailStr}): Invalid role "${role}". Allowed roles are: manager, user, developer, hr, sales, analyst, support.`);
+        continue;
+      }
+
+      // Check if user already exists
+      const userCheck = await client.query("SELECT id FROM users WHERE username = $1 OR email = $2", [username, emailStr]);
+      if (userCheck.rows.length > 0) {
+        errors.push(`Row ${i + 1} (${emailStr}): An account with this email/username already exists.`);
+        continue;
+      }
+
+      const hashedPassword = await bcrypt.hash(password, 10);
+      
+      const insertRes = await client.query(
+        "INSERT INTO users (username, password, role, email, company_id) VALUES ($1, $2, $3, $4, $5) RETURNING id, username, role, email",
+        [username, hashedPassword, role.toLowerCase(), emailStr, companyId]
+      );
+
+      const newUser = insertRes.rows[0];
+
+      // Send email
+      let emailSent = false;
+      let emailError = null;
+
+      const emailBody = `
+        <h3>Welcome to KnowledgeOS!</h3>
+        <p>Your employee account has been created successfully.</p>
+        <p><strong>Login Details:</strong></p>
+        <ul>
+          <li><strong>Username:</strong> ${newUser.username}</li>
+          <li><strong>Password:</strong> ${password}</li>
+          <li><strong>Role:</strong> ${newUser.role}</li>
+        </ul>
+        <p>Please log in at your portal dashboard.</p>
+      `;
+
+      if (mailConfigured && transporter) {
+        try {
+          await transporter.sendMail({
+            from: process.env.SMTP_FROM || `"KnowledgeOS Portal" <${process.env.SMTP_USER}>`,
+            to: newUser.email,
+            subject: "Your KnowledgeOS Credentials",
+            html: emailBody
+          });
+          emailSent = true;
+        } catch (mailErr) {
+          console.error(`Failed to send email to ${newUser.email}:`, mailErr);
+          emailError = mailErr.message;
+        }
+      } else {
+        console.log(`[MOCK EMAIL LOG] To: ${newUser.email} | Subject: Your KnowledgeOS Credentials | Body:\n${emailBody}`);
+        emailSent = "mocked";
+      }
+
+      createdUsers.push({
+        id: newUser.id,
+        username: newUser.username,
+        role: newUser.role,
+        email: newUser.email,
+        emailSent,
+        emailError
+      });
+    }
+
+    if (errors.length > 0 && createdUsers.length === 0) {
+      await client.query("ROLLBACK");
+      return res.status(400).json({ error: "Import failed due to errors.", details: errors });
+    }
+
+    await client.query("COMMIT");
+    res.json({
+      message: `Successfully registered ${createdUsers.length} employee(s).`,
+      users: createdUsers,
+      errors: errors.length > 0 ? errors : null
+    });
+
+  } catch (err) {
+    await client.query("ROLLBACK");
+    console.error(err);
+    res.status(500).json({ error: "Database transaction failed during bulk registration" });
+  } finally {
+    client.release();
   }
 });
 

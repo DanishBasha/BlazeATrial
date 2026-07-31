@@ -219,4 +219,22 @@ router.get("/recent", authMiddleware, async (req, res) => {
   }
 });
 
+router.get("/", authMiddleware, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT id, filename
+       FROM documents
+       WHERE company_id = $1 AND NOT ($2 = ANY(excluded_roles))
+       ORDER BY filename`,
+      [req.user.company_id, req.user.role]
+    );
+
+    res.json({ documents: result.rows });
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to load documents list" });
+  }
+});
+
 module.exports = router;

@@ -14,89 +14,200 @@
 
   body {
     font-family: 'Outfit', sans-serif;
-    background: #0b0f19;
+    background: #07040f;
     display: flex;
     justify-content: center;
     align-items: center;
     height: 100vh;
     color: #f8fafc;
+    overflow: hidden;
+  }
+
+  /* Keyframe Animations */
+  @keyframes cardEntrance {
+    0% {
+      opacity: 0;
+      transform: translateY(20px) scale(0.95);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-6px); }
+    40%, 80% { transform: translateX(6px); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 
   .box {
-    background: #151b2c;
-    border: 1px solid #1e293b;
-    padding: 40px;
-    border-radius: 20px;
-    width: 380px;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    padding: 55px;
+    border-radius: 28px;
+    width: 480px;
+    box-shadow: 0 30px 60px rgba(99, 102, 241, 0.15), inset 0 1px 0 rgba(255,255,255,0.5);
     text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    animation: cardEntrance 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    z-index: 10;
+  }
+
+  .box:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 40px 80px rgba(99, 102, 241, 0.25);
+  }
+
+  .box.shake {
+    animation: shake 0.4s ease-in-out;
   }
 
   h2 {
-    margin-bottom: 25px;
-    font-weight: 700;
-    font-size: 1.8rem;
-    background: linear-gradient(to right, #a5b4fc, #6366f1);
+    margin-bottom: 30px;
+    font-weight: 800;
+    font-size: 2.4rem;
+    background: linear-gradient(to right, #8b5cf6, #2dd4bf);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
   }
 
   input {
     width: 100%;
-    padding: 12px 16px;
-    margin-top: 15px;
-    background: #0f1422;
-    border: 1px solid #1e293b;
-    border-radius: 10px;
-    color: white;
-    font-size: 14px;
+    padding: 16px 20px;
+    margin-top: 20px;
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(99, 102, 241, 0.15);
+    border-radius: 14px;
+    color: #1e1b4b;
+    font-size: 16px;
     transition: all 0.3s ease;
     outline: none;
     font-family: inherit;
+    box-shadow: 0 4px 10px rgba(99, 102, 241, 0.03);
+  }
+
+  input::placeholder {
+    color: #94a3b8;
   }
 
   input:focus {
-    border-color: #6366f1;
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.2), 0 4px 12px rgba(99, 102, 241, 0.05);
   }
 
   button {
-    margin-top: 25px;
+    margin-top: 35px;
     width: 100%;
-    padding: 12px;
+    padding: 16px;
     cursor: pointer;
     border: none;
-    background: #6366f1;
+    background: linear-gradient(135deg, #8b5cf6 0%, #2dd4bf 100%);
     color: white;
-    border-radius: 10px;
-    font-size: 16px;
-    font-weight: 600;
-    transition: all 0.2s ease;
+    border-radius: 14px;
+    font-size: 18px;
+    font-weight: 700;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     font-family: inherit;
+    box-shadow: 0 10px 25px rgba(139, 92, 246, 0.3);
   }
 
   button:hover {
-    background: #4f46e5;
+    background: linear-gradient(135deg, #7c3aed 0%, #0d9488 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(139, 92, 246, 0.4);
+  }
+
+  button:active {
+    transform: translateY(0);
+    box-shadow: none;
+  }
+
+  .error-message {
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.15);
+    color: #dc2626;
+    padding: 12px;
+    border-radius: 10px;
+    margin-top: 20px;
+    font-size: 0.85rem;
+    display: none;
+    animation: fadeIn 0.3s ease forwards;
   }
 
   .footer {
-    margin-top: 20px;
+    margin-top: 25px;
     font-size: 12px;
-    color: #94a3b8;
+    color: #4f46e5;
     letter-spacing: 0.05em;
+  }
+
+  /* --- Futuristic Animated Background --- */
+  .animated-bg {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 1;
+    overflow: hidden;
+    background: linear-gradient(135deg, #e0f2fe 0%, #f3e8ff 100%);
+    pointer-events: none;
+  }
+
+  /* Ambient glowing color mesh blobs */
+  .animated-bg::before, .animated-bg::after {
+    content: '';
+    position: absolute;
+    width: 900px;
+    height: 900px;
+    border-radius: 50%;
+    filter: blur(130px);
+    opacity: 0.25;
+    animation: slowDrift 35s infinite alternate ease-in-out;
+  }
+
+  .animated-bg::before {
+    background: radial-gradient(circle, #c084fc 0%, rgba(192, 132, 252, 0) 70%);
+    top: -200px;
+    left: -200px;
+  }
+
+  .animated-bg::after {
+    background: radial-gradient(circle, #99f6e4 0%, rgba(153, 246, 228, 0) 70%);
+    bottom: -250px;
+    right: -250px;
+    animation-duration: 45s;
+    animation-delay: -10s;
+  }
+
+  @keyframes slowDrift {
+    0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+    50% { transform: translate(70px, 45px) rotate(180deg) scale(1.08); }
+    100% { transform: translate(-35px, -45px) rotate(360deg) scale(0.92); }
   }
 </style>
 </head>
 <body>
 
-<div class="box">
+<div class="animated-bg">
+  <canvas id="particleCanvas"></canvas>
+</div>
+
+<div class="box" id="loginBox">
   <h2>KnowledgeOS Login</h2>
-  <p style="color: #94a3b8; font-size: 0.85rem; margin-top: -15px; margin-bottom: 20px;">Search & Intelligence Portal</p>
+  <p style="color: #4f46e5; font-size: 0.85rem; margin-top: -15px; margin-bottom: 20px;">Search & Intelligence Portal</p>
 
   <input id="username" placeholder="Username" autocomplete="off">
   <input id="password" type="password" placeholder="Password">
 
-  <button onclick="login()">Sign In</button>
+  <div class="error-message" id="errorMsg"></div>
+
+  <button id="signInBtn" onclick="login()">Sign In</button>
 
   <div class="footer">
     Secure Access Portal
@@ -104,31 +215,156 @@
 </div>
 
 <script>
-  const API_BASE = "http://localhost:5000";
+  // Ensure we use the current host instead of hardcoding localhost if deployed, but default to current origin
+  const API_BASE = window.location.origin.includes("localhost") || window.location.origin.includes("127.0.0.1") 
+    ? window.location.origin 
+    : "http://localhost:5000";
+
+  // Glowing Pastel Circles & Round Squares Background Canvas
+  (function() {
+    const canvas = document.getElementById('particleCanvas');
+    const ctx = canvas.getContext('2d');
+    let elements = [];
+    const elementCount = 18;
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    class FloatingShape {
+      constructor() {
+        this.reset();
+      }
+      reset() {
+        this.isCircle = Math.random() > 0.5;
+        this.w = Math.random() * 60 + 30;
+        this.h = this.w;
+        this.r = 16;
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.vx = (Math.random() - 0.5) * 0.9;
+        this.vy = (Math.random() - 0.5) * 0.9;
+        this.rotation = Math.random() * Math.PI * 2;
+        this.rotationSpeed = (Math.random() - 0.5) * 0.012;
+        this.colorType = Math.floor(Math.random() * 3);
+        this.opacity = Math.random() * 0.35 + 0.25;
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.rotation += this.rotationSpeed;
+        
+        const maxDim = this.w * 1.5;
+        if (this.x < -maxDim) this.x = canvas.width + maxDim;
+        if (this.x > canvas.width + maxDim) this.x = -maxDim;
+        if (this.y < -maxDim) this.y = canvas.height + maxDim;
+        if (this.y > canvas.height + maxDim) this.y = -maxDim;
+      }
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.rotation);
+        
+        ctx.shadowColor = 'rgba(99, 102, 241, 0.08)';
+        ctx.shadowBlur = 12;
+        ctx.shadowOffsetX = 4;
+        ctx.shadowOffsetY = 6;
+        
+        let grad = ctx.createLinearGradient(-this.w/2, -this.h/2, this.w/2, this.h/2);
+        if (this.colorType === 0) {
+          grad.addColorStop(0, `rgba(45, 212, 191, ${this.opacity})`);
+          grad.addColorStop(1, `rgba(20, 184, 166, ${this.opacity * 0.6})`);
+        } else if (this.colorType === 1) {
+          grad.addColorStop(0, `rgba(167, 139, 250, ${this.opacity})`);
+          grad.addColorStop(1, `rgba(139, 92, 246, ${this.opacity * 0.6})`);
+        } else {
+          grad.addColorStop(0, `rgba(243, 244, 246, ${this.opacity * 1.1})`);
+          grad.addColorStop(1, `rgba(229, 231, 235, ${this.opacity * 0.7})`);
+        }
+        
+        ctx.beginPath();
+        if (this.isCircle) {
+          ctx.arc(0, 0, this.w/2, 0, Math.PI * 2);
+        } else {
+          ctx.roundRect(-this.w/2, -this.h/2, this.w, this.h, this.r);
+        }
+        ctx.fillStyle = grad;
+        ctx.fill();
+        
+        ctx.shadowColor = 'transparent';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        
+        ctx.restore();
+      }
+    }
+
+    for (let i = 0; i < elementCount; i++) {
+      elements.push(new FloatingShape());
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < elements.length; i++) {
+        elements[i].update();
+        elements[i].draw();
+      }
+      requestAnimationFrame(animate);
+    }
+    animate();
+  })();
 
   async function login(){
+    const loginBox = document.getElementById("loginBox");
+    const errorMsg = document.getElementById("errorMsg");
+    const btn = document.getElementById("signInBtn");
+    
+    errorMsg.style.display = "none";
+    loginBox.classList.remove("shake");
+
     const username = document.getElementById("username").value;
     const password = document.getElementById("password").value;
 
-    const res = await fetch(`${API_BASE}/api/auth/login`,{
-      method:"POST",
-      headers:{
-        "Content-Type":"application/json"
-      },
-      body:JSON.stringify({
-        username:username,
-        password:password
-      })
-    });
+    btn.innerText = "Signing in...";
+    btn.style.opacity = "0.7";
+    btn.disabled = true;
 
-    const data = await res.json();
+    try {
+      const res = await fetch(`${API_BASE}/api/auth/login`,{
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json"
+        },
+        body:JSON.stringify({
+          username:username,
+          password:password
+        })
+      });
 
-    if(data.token){
-      sessionStorage.setItem("token",data.token);
-      // This login page always redirects to the main search portal index.html
-      window.location.href = "index.html";
-    }else{
-      alert("Login failed: " + (data.error || "Incorrect credentials"));
+      const data = await res.json();
+
+      if(data.token){
+        sessionStorage.setItem("token", data.token);
+        // This login page redirects to index.html or appropriate dashboard
+        window.location.href = "index.html";
+      }else{
+        throw new Error(data.error || "Incorrect credentials");
+      }
+    } catch(e) {
+      btn.innerText = "Sign In";
+      btn.style.opacity = "1";
+      btn.disabled = false;
+      
+      errorMsg.innerText = e.message;
+      errorMsg.style.display = "block";
+      
+      // Trigger shake animation
+      void loginBox.offsetWidth; // Force reflow
+      loginBox.classList.add("shake");
     }
   }
 </script>

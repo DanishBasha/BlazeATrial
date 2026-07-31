@@ -9,20 +9,42 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Company Admin | Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #6366f1;
-            --primary-hover: #4f46e5;
+            --primary: #8b5cf6;
+            --primary-hover: #7c3aed;
             --danger: #ef4444;
             --danger-hover: #dc2626;
-            --bg: #0b0f19;
-            --card-bg: #151b2c;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --border: #1e293b;
-            --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
-            --success: #10b981;
+            --bg: linear-gradient(135deg, #e0f2fe 0%, #f3e8ff 100%);
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --text-main: #1e1b4b;
+            --text-muted: #4f46e5;
+            --border: rgba(99, 102, 241, 0.2);
+            --shadow: 0 20px 40px rgba(99, 102, 241, 0.12);
+            --success: #14b8a6;
+        }
+
+        /* --- Keyframe Animations --- */
+        @keyframes pageEntrance {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes overlayFade {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes modalEntrance {
+            from { transform: scale(0.95) translateY(-20px); opacity: 0; }
+            to { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
         }
 
         body {
@@ -38,6 +60,7 @@
         .container {
             max-width: 1100px;
             margin: 0 auto;
+            animation: pageEntrance 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
         header {
@@ -86,6 +109,7 @@
         .stat-card:hover {
             transform: translateY(-4px);
             border-color: var(--primary);
+            box-shadow: 0 12px 24px -10px rgba(99, 102, 241, 0.2);
         }
 
         .stat-card h4 {
@@ -93,6 +117,11 @@
             margin: 0;
             color: var(--primary);
             font-weight: 700;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover h4 {
+            transform: scale(1.05);
         }
 
         .stat-card p {
@@ -122,6 +151,7 @@
             padding: 30px;
             border-radius: 20px;
             box-shadow: var(--shadow);
+            transition: all 0.3s ease;
         }
 
         /* Forms */
@@ -138,14 +168,14 @@
         input, select {
             width: 100%;
             padding: 12px 16px;
-            background: #0f1422;
+            background: rgba(255, 255, 255, 0.85);
             border: 1px solid var(--border);
             border-radius: 10px;
-            color: white;
+            color: var(--text-main);
             font-size: 0.95rem;
             box-sizing: border-box;
             outline: none;
-            transition: all 0.2s;
+            transition: all 0.2s ease;
             margin-bottom: 20px;
             font-family: inherit;
         }
@@ -153,11 +183,12 @@
         input:focus, select:focus {
             border-color: var(--primary);
             box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+            transform: translateY(-1px);
         }
 
         select option {
             background: var(--card-bg);
-            color: white;
+            color: var(--text-main);
         }
 
         button {
@@ -170,12 +201,19 @@
             font-weight: 600;
             font-size: 0.95rem;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
             font-family: inherit;
         }
 
         button:hover {
             background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+            box-shadow: none;
         }
 
         button.btn-secondary {
@@ -187,12 +225,13 @@
         }
 
         button.btn-secondary:hover {
-            background: #1e293b;
+            background: var(--border);
+            color: var(--text-main);
         }
 
         /* Users list */
         .user-item {
-            background: #0f1422;
+            background: rgba(255, 255, 255, 0.7);
             border: 1px solid var(--border);
             padding: 16px 20px;
             border-radius: 12px;
@@ -200,11 +239,14 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            transition: border-color 0.2s;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: pageEntrance 0.4s ease forwards;
         }
 
         .user-item:hover {
             border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(99, 102, 241, 0.1);
         }
 
         .user-info {
@@ -229,12 +271,6 @@
             align-self: flex-start;
         }
 
-        .role-admin {
-            background: rgba(99, 102, 241, 0.15);
-            color: #a5b4fc;
-            border: 1px solid rgba(99, 102, 241, 0.3);
-        }
-
         .role-manager {
             background: rgba(245, 158, 11, 0.15);
             color: #fde047;
@@ -245,6 +281,36 @@
             background: rgba(16, 185, 129, 0.15);
             color: #6ee7b7;
             border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .role-developer {
+            background: rgba(45, 212, 191, 0.15);
+            color: #2dd4bf;
+            border: 1px solid rgba(45, 212, 191, 0.3);
+        }
+
+        .role-hr {
+            background: rgba(236, 72, 153, 0.15);
+            color: #f472b6;
+            border: 1px solid rgba(236, 72, 153, 0.3);
+        }
+
+        .role-sales {
+            background: rgba(139, 92, 246, 0.15);
+            color: #c084fc;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+
+        .role-analyst {
+            background: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .role-support {
+            background: rgba(14, 165, 233, 0.15);
+            color: #38bdf8;
+            border: 1px solid rgba(14, 165, 233, 0.3);
         }
 
         .actions {
@@ -289,6 +355,7 @@
             border-bottom: 1px solid var(--border);
             padding: 14px 0;
             font-size: 0.9rem;
+            animation: pageEntrance 0.4s ease forwards;
         }
 
         .log-item:last-child {
@@ -311,6 +378,7 @@
             justify-content: center;
             z-index: 1000;
             backdrop-filter: blur(4px);
+            animation: overlayFade 0.25s ease forwards;
         }
 
         .modal-content {
@@ -321,6 +389,7 @@
             width: 100%;
             max-width: 400px;
             box-shadow: var(--shadow);
+            animation: modalEntrance 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
         }
 
         .modal-actions {
@@ -355,20 +424,76 @@
             font-weight: 500;
             box-shadow: var(--shadow);
             border-left: 4px solid var(--primary);
-            animation: slideIn 0.3s ease;
+            animation: slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
         .toast.error {
             border-left-color: var(--danger);
         }
 
-        @keyframes slideIn {
-            from { transform: translateX(100%); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
+        /* --- Futuristic Animated Background --- */
+        .animated-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            background: linear-gradient(135deg, #e0f2fe 0%, #f3e8ff 100%);
+            pointer-events: none;
+        }
+
+        /* Ambient glowing color mesh blobs */
+        .animated-bg::before, .animated-bg::after {
+            content: '';
+            position: absolute;
+            width: 900px;
+            height: 900px;
+            border-radius: 50%;
+            filter: blur(130px);
+            opacity: 0.25;
+            animation: slowDrift 35s infinite alternate ease-in-out;
+        }
+
+        .animated-bg::before {
+            background: radial-gradient(circle, #c084fc 0%, rgba(192, 132, 252, 0) 70%);
+            top: -200px;
+            left: -200px;
+        }
+
+        .animated-bg::after {
+            background: radial-gradient(circle, #99f6e4 0%, rgba(153, 246, 228, 0) 70%);
+            bottom: -250px;
+            right: -250px;
+            animation-duration: 45s;
+            animation-delay: -10s;
+        }
+
+        @keyframes slowDrift {
+            0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+            50% { transform: translate(80px, 50px) rotate(180deg) scale(1.1); }
+            100% { transform: translate(-40px, -60px) rotate(360deg) scale(0.9); }
+        }
+
+        /* Glassmorphism panels */
+        .panel {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
         }
     </style>
 </head>
 <body>
+
+<div class="animated-bg">
+    <canvas id="particleCanvas"></canvas>
+</div>
 
 <div id="toast-container"></div>
 
@@ -412,11 +537,43 @@
                 <label for="newRole">Access Level</label>
                 <select id="newRole">
                     <option value="user">User</option>
-                    <option value="admin">Admin</option>
                     <option value="manager">Manager</option>
+                    <option value="developer">Developer</option>
+                    <option value="hr">HR</option>
+                    <option value="sales">Sales</option>
+                    <option value="analyst">Analyst</option>
+                    <option value="support">Support</option>
                 </select>
 
                 <button onclick="addUser()">Create Account</button>
+            </div>
+
+            <div class="panel">
+                <h3>Bulk Import Employees</h3>
+                <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 20px;">
+                    Upload an Excel/CSV file with columns: <strong>email</strong> (will be used as the User ID) and <strong>role</strong>.
+                </p>
+                <div id="excelDropZone" style="border: 2px dashed var(--border); padding: 25px; border-radius: 12px; text-align: center; cursor: pointer; background: rgba(255,255,255,0.05); margin-bottom: 20px; transition: all 0.3s;" onclick="document.getElementById('excelFileInput').click()">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-bottom:8px; color:var(--primary); display:inline-block;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    <p style="font-size:0.9rem; font-weight:600; margin:0;" id="excelFileName">Select Excel or CSV File</p>
+                </div>
+                <input type="file" id="excelFileInput" style="display:none;" accept=".xlsx, .xls, .csv" onchange="handleExcelSelect(this)">
+                
+                <div id="excelPreviewContainer" style="display:none; margin-top:20px;">
+                    <h4 style="font-size:0.95rem; margin-bottom:10px;">Data Preview</h4>
+                    <div style="overflow-x:auto; max-height:200px; border:1px solid var(--border); border-radius:8px; margin-bottom:15px;">
+                        <table style="width:100%; border-collapse:collapse; font-size:0.8rem; text-align:left;">
+                            <thead>
+                                <tr style="background:var(--border); font-weight:600;">
+                                    <th style="padding:8px;">Email (User ID)</th>
+                                    <th style="padding:8px;">Role</th>
+                                </tr>
+                            </thead>
+                            <tbody id="excelPreviewBody"></tbody>
+                        </table>
+                    </div>
+                    <button class="btn-primary" id="importExcelBtn" onclick="importEmployees()">Import & Send Emails</button>
+                </div>
             </div>
 
             <div class="panel">
@@ -517,9 +674,7 @@
             data.users.forEach(user => {
                 const div = document.createElement("div");
                 div.className = "user-item";
-                let roleClass = 'role-user';
-                if (user.role === 'admin') roleClass = 'role-admin';
-                else if (user.role === 'manager') roleClass = 'role-manager';
+                let roleClass = `role-${user.role.toLowerCase()}`;
 
                 div.innerHTML = `
                     <div class="user-info">
@@ -718,8 +873,12 @@
             showSelect: true,
             selectOptions: [
                 { value: "user", label: "User" },
-                { value: "admin", label: "Admin" },
-                { value: "manager", label: "Manager" }
+                { value: "manager", label: "Manager" },
+                { value: "developer", label: "Developer" },
+                { value: "hr", label: "HR" },
+                { value: "sales", label: "Sales" },
+                { value: "analyst", label: "Analyst" },
+                { value: "support", label: "Support" }
             ],
             onConfirm: async ({ selectVal }) => {
                 try {
@@ -801,6 +960,120 @@
         });
     }
 
+    let parsedEmployees = [];
+
+    function handleExcelSelect(input) {
+        const file = input.files[0];
+        if (!file) return;
+
+        document.getElementById("excelFileName").innerText = file.name;
+        
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, { type: 'array' });
+                const firstSheetName = workbook.SheetNames[0];
+                const worksheet = workbook.Sheets[firstSheetName];
+                const jsonData = XLSX.utils.sheet_to_json(worksheet);
+
+                if (!jsonData || jsonData.length === 0) {
+                    showToast("The Excel file seems to be empty", true);
+                    return;
+                }
+
+                // Map keys to lowercase to be case-insensitive
+                parsedEmployees = jsonData.map(row => {
+                    const normalizedRow = {};
+                    Object.keys(row).forEach(key => {
+                        normalizedRow[key.toLowerCase().trim()] = String(row[key]).trim();
+                    });
+                    return {
+                        role: normalizedRow.role || "user",
+                        email: normalizedRow.email || normalizedRow["email id"] || normalizedRow["emailid"] || ""
+                    };
+                });
+
+                // Render preview
+                const tbody = document.getElementById("excelPreviewBody");
+                tbody.innerHTML = "";
+                
+                parsedEmployees.forEach(emp => {
+                    const tr = document.createElement("tr");
+                    tr.style.borderBottom = "1px solid var(--border)";
+                    tr.innerHTML = `
+                        <td style="padding:8px;">${escapeHtml(emp.email)}</td>
+                        <td style="padding:8px;"><span class="user-role role-${emp.role.toLowerCase()}" style="margin:0; font-size:0.65rem;">${escapeHtml(emp.role)}</span></td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                document.getElementById("excelPreviewContainer").style.display = "block";
+                showToast(`Loaded ${parsedEmployees.length} rows from file`);
+
+            } catch (err) {
+                console.error(err);
+                showToast("Failed to parse file. Make sure it is a valid Excel/CSV file.", true);
+            }
+        };
+        reader.readAsArrayBuffer(file);
+    }
+
+    function escapeHtml(str) {
+        if (!str) return "";
+        return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+
+    async function importEmployees() {
+        if (parsedEmployees.length === 0) return;
+
+        const btn = document.getElementById("importExcelBtn");
+        const originalText = btn.innerText;
+        btn.innerText = "Registering & Sending Emails...";
+        btn.disabled = true;
+
+        try {
+            const res = await fetch(`${API_BASE}/api/admin/bulk-register`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify({ employees: parsedEmployees })
+            });
+
+            const data = await res.json();
+
+            if (res.ok) {
+                showToast(data.message || `Successfully registered ${parsedEmployees.length} employees`);
+                
+                // Reset file inputs and preview
+                document.getElementById("excelFileInput").value = "";
+                document.getElementById("excelFileName").innerText = "Select Excel or CSV File";
+                document.getElementById("excelPreviewContainer").style.display = "none";
+                parsedEmployees = [];
+
+                // Refresh tables
+                loadCompanyDetails();
+                loadStats();
+                loadActivity();
+            } else {
+                let errMsg = data.error || "Import failed";
+                if (data.details && Array.isArray(data.details)) {
+                    errMsg += ":\n" + data.details.join("\n");
+                }
+                alert(errMsg);
+                showToast("Import failed", true);
+            }
+        } catch (e) {
+            console.error(e);
+            showToast("Server error during bulk register", true);
+        } finally {
+            btn.innerText = originalText;
+            btn.disabled = false;
+        }
+    }
+
     function logout() {
         sessionStorage.removeItem("token");
         window.location.href = "login.html";
@@ -810,6 +1083,104 @@
     loadCompanyDetails();
     loadStats();
     loadActivity();
+
+    // Glowing Pastel Circles & Round Squares Background Canvas (Matches Cyber-Mint & Purple Reference)
+    (function() {
+      const canvas = document.getElementById('particleCanvas');
+      const ctx = canvas.getContext('2d');
+      let elements = [];
+      const elementCount = 18;
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      class FloatingShape {
+        constructor() {
+          this.reset();
+        }
+        reset() {
+          this.isCircle = Math.random() > 0.5;
+          this.w = Math.random() * 60 + 30;
+          this.h = this.w;
+          this.r = 16;
+          this.x = Math.random() * canvas.width;
+          this.y = Math.random() * canvas.height;
+          this.vx = (Math.random() - 0.5) * 0.9;
+          this.vy = (Math.random() - 0.5) * 0.9;
+          this.rotation = Math.random() * Math.PI * 2;
+          this.rotationSpeed = (Math.random() - 0.5) * 0.012;
+          this.colorType = Math.floor(Math.random() * 3);
+          this.opacity = Math.random() * 0.35 + 0.25;
+        }
+        update() {
+          this.x += this.vx;
+          this.y += this.vy;
+          this.rotation += this.rotationSpeed;
+          
+          const maxDim = this.w * 1.5;
+          if (this.x < -maxDim) this.x = canvas.width + maxDim;
+          if (this.x > canvas.width + maxDim) this.x = -maxDim;
+          if (this.y < -maxDim) this.y = canvas.height + maxDim;
+          if (this.y > canvas.height + maxDim) this.y = -maxDim;
+        }
+        draw() {
+          ctx.save();
+          ctx.translate(this.x, this.y);
+          ctx.rotate(this.rotation);
+          
+          ctx.shadowColor = 'rgba(99, 102, 241, 0.08)';
+          ctx.shadowBlur = 12;
+          ctx.shadowOffsetX = 4;
+          ctx.shadowOffsetY = 6;
+          
+          let grad = ctx.createLinearGradient(-this.w/2, -this.h/2, this.w/2, this.h/2);
+          if (this.colorType === 0) {
+            grad.addColorStop(0, `rgba(45, 212, 191, ${this.opacity})`);
+            grad.addColorStop(1, `rgba(20, 184, 166, ${this.opacity * 0.6})`);
+          } else if (this.colorType === 1) {
+            grad.addColorStop(0, `rgba(167, 139, 250, ${this.opacity})`);
+            grad.addColorStop(1, `rgba(139, 92, 246, ${this.opacity * 0.6})`);
+          } else {
+            grad.addColorStop(0, `rgba(243, 244, 246, ${this.opacity * 1.1})`);
+            grad.addColorStop(1, `rgba(229, 231, 235, ${this.opacity * 0.7})`);
+          }
+          
+          ctx.beginPath();
+          if (this.isCircle) {
+            ctx.arc(0, 0, this.w/2, 0, Math.PI * 2);
+          } else {
+            ctx.roundRect(-this.w/2, -this.h/2, this.w, this.h, this.r);
+          }
+          ctx.fillStyle = grad;
+          ctx.fill();
+          
+          ctx.shadowColor = 'transparent';
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          
+          ctx.restore();
+        }
+      }
+
+      for (let i = 0; i < elementCount; i++) {
+        elements.push(new FloatingShape());
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = 0; i < elements.length; i++) {
+          elements[i].update();
+          elements[i].draw();
+        }
+        requestAnimationFrame(animate);
+      }
+      animate();
+    })();
 </script>
 </body>
 </html>
