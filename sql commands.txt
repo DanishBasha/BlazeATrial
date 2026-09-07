@@ -1,0 +1,191 @@
+1 
+CREATE TABLE companies (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(255) UNIQUE NOT NULL
+);
+
+2
+
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    username VARCHAR(100) UNIQUE NOT NULL,
+    password TEXT NOT NULL,
+    role VARCHAR(20) NOT NULL CHECK(role IN ('admin','user')),
+    company_id INTEGER REFERENCES companies(id) ON DELETE CASCADE
+);
+
+3
+
+CREATE TABLE documents (
+    id SERIAL PRIMARY KEY,
+    filename TEXT NOT NULL,
+    content TEXT,
+    embedding JSONB,
+    summary TEXT,
+    uploaded_by INTEGER REFERENCES users(id) ON DELETE CASCADE,
+    company_id INTEGER REFERENCES companies(id) ON DELETE CASCADE,
+    uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+4
+
+CREATE TABLE activity_logs (
+    id SERIAL PRIMARY KEY,
+    action VARCHAR(50),
+    username VARCHAR(100),
+    document_name TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+5
+
+SELECT * FROM companies;
+
+6
+
+SELECT * FROM users;
+
+7
+
+SELECT * FROM documents;
+
+8
+
+SELECT * FROM activity_logs
+ORDER BY created_at DESC;
+
+9
+
+INSERT INTO companies(name)
+VALUES('Infosys');
+
+10
+
+INSERT INTO users(username,password,role,company_id)
+VALUES(
+'danish',
+'password',
+'user',
+1
+);
+
+11
+
+INSERT INTO users(username,password,role,company_id)
+VALUES(
+'admin',
+'password',
+'admin',
+1
+);
+
+12
+
+SELECT *
+FROM users
+WHERE company_id = 1;
+
+13
+
+SELECT *
+FROM users
+WHERE company_id = 1
+AND role='admin';
+
+14
+
+SELECT *
+FROM documents
+WHERE company_id = 1;
+
+15
+
+SELECT COUNT(*) AS total_companies
+FROM companies;
+
+16
+
+SELECT COUNT(*) AS total_users
+FROM users
+WHERE role='user';
+
+17
+
+SELECT COUNT(*) AS total_admins
+FROM users
+WHERE role='admin';
+
+18
+
+SELECT COUNT(*) AS total_documents
+FROM documents;
+
+19
+
+SELECT
+u.username,
+COUNT(d.id) AS documents_uploaded
+FROM users u
+LEFT JOIN documents d
+ON u.id = d.uploaded_by
+GROUP BY u.username;
+
+20
+
+SELECT
+c.name,
+COUNT(d.id) AS total_documents
+FROM companies c
+LEFT JOIN documents d
+ON c.id = d.company_id
+GROUP BY c.name;
+
+21
+
+DELETE FROM users
+WHERE id = 5;
+
+22
+
+DELETE FROM companies
+WHERE id = 1;
+
+23
+
+DELETE FROM documents
+WHERE id = 10;
+
+24
+
+UPDATE users
+SET username='new_username'
+WHERE id=3;
+
+25
+
+UPDATE companies
+SET name='TCS'
+WHERE id=1;
+
+26
+
+SELECT
+c.name AS company,
+COUNT(DISTINCT u.id) AS users,
+COUNT(DISTINCT d.id) AS documents
+FROM companies c
+LEFT JOIN users u
+ON c.id=u.company_id
+LEFT JOIN documents d
+ON c.id=d.company_id
+GROUP BY c.name;
+
+27
+
+SELECT *
+FROM activity_logs
+ORDER BY created_at DESC
+LIMIT 20;
+
+
+
